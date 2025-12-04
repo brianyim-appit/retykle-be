@@ -1,15 +1,20 @@
 import dotenv from "dotenv";
+import { z } from "zod";
 
 dotenv.config();
 
-type TConfig = {
-  database_url: string;
-  port: number;
-  shopify_secret: string;
-};
+const envSchema = z.object({
+  DATABASE_URL: z.string().min(1, { message: "DATABASE_URL must be set" }),
+  SHOPIFY_SECRET: z.string().min(1, { message: "SHOPIFY_SECRET must be set" }),
+  PORT: z.coerce.number().int().positive().default(3000),
+});
 
-export const Config: TConfig = {
-  database_url: process.env.DATABASE_URL || "",
-  port: Number(process.env.PORT) || 3000,
-  shopify_secret: process.env.SHOPIFY_SECRET || "",
-};
+const parsedEnv = envSchema.parse(process.env);
+
+export const Config = {
+  database_url: parsedEnv.DATABASE_URL,
+  port: parsedEnv.PORT,
+  shopify_secret: parsedEnv.SHOPIFY_SECRET,
+} as const;
+
+export type TConfig = typeof Config;

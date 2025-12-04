@@ -3,8 +3,16 @@ import { Hono } from "hono";
 import { Config } from "./utils/config.js";
 import apiApp from "./routes/api/index.js";
 import webhookApp from "./routes/webhooks/shopify/index.js";
+import { createErrorResponse } from "./utils/error.js";
 
 const app = new Hono();
+
+app.onError((err, c) => {
+  console.error(`[Unhandled Error]: ${err.stack || err}`);
+  const errorMessage =
+    err instanceof Error ? err.message : "An internal server error occurred";
+  return c.json(createErrorResponse("Internal Server Error", errorMessage), 500);
+});
 
 app.route("/api", apiApp);
 app.route("/webhooks", webhookApp);

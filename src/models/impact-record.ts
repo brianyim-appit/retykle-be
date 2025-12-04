@@ -11,8 +11,8 @@ import * as z from "zod";
 export const ImpactRecordSchema = z.object({
   orderId: z.number(),
   itemSku: z.string(),
-  co2SavedKg: z.float64().positive(),
-  waterSavedLiters: z.float64().positive(),
+  co2SavedKg: z.number().positive(),
+  waterSavedLiters: z.number().positive(),
   calculatedAt: z.iso.datetime(),
 });
 

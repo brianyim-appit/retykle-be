@@ -38,7 +38,8 @@ export const validateShopifyWebhook = validator("json", async (value, c) => {
     return c.json({ error: "Invalid HMAC" }, 401);
   }
 
-  const parsed = webhookSchema.safeParse(JSON.parse(rawBody));
+  const body = await c.req.json();
+  const parsed = webhookSchema.safeParse(body);
 
   if (!parsed.success) {
     return c.json({ error: "Invalid body", details: parsed.error }, 400);
