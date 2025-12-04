@@ -24,22 +24,26 @@ const verifyHmac = (rawBody: string, hmacHeader: string): boolean => {
   );
 };
 
+export const validateShopifyWebhookHeader = validator(
+  "header",
+  async (value, c) => {
+    const hmacHeader = value["x-shopify-hmac-sha256"];
+
+    if (!hmacHeader) {
+      return c.json({ error: "Missing HMAC header" }, 401);
+    }
+
+    const rawBody = await c.req.text();
+    const isValid = verifyHmac(rawBody, hmacHeader);
+
+    if (!isValid) {
+      return c.json({ error: "Invalid HMAC" }, 401);
+    }
+  },
+);
+
 export const validateShopifyWebhook = validator("json", async (value, c) => {
-  const hmacHeader = c.req.header("x-shopify-hmac-sha256");
-
-  if (!hmacHeader) {
-    return c.json({ error: "Missing HMAC header" }, 401);
-  }
-
-  const rawBody = await c.req.text();
-  const isValid = verifyHmac(rawBody, hmacHeader);
-
-  if (!isValid) {
-    return c.json({ error: "Invalid HMAC" }, 401);
-  }
-
-  const body = await c.req.json();
-  const parsed = webhookSchema.safeParse(body);
+  const parsed = webhookSchema.safeParse(value);
 
   if (!parsed.success) {
     return c.json({ error: "Invalid body", details: parsed.error }, 400);
