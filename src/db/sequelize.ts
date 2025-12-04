@@ -1,7 +1,11 @@
 import { Sequelize } from "sequelize";
 import { Config } from "@/utils/config.js";
 
-const sequelize = new Sequelize(Config.database_url);
+const isTest = process.env.NODE_ENV === "test";
+
+const sequelize = isTest
+  ? new Sequelize("sqlite::memory:", { logging: false })
+  : new Sequelize(Config.database_url!, { logging: false });
 
 const db = {
   sequelize,

@@ -5,7 +5,7 @@ import apiApp from "./routes/api/index.js";
 import webhookApp from "./routes/webhooks/shopify/index.js";
 import { createErrorResponse } from "./utils/error.js";
 
-const app = new Hono();
+export const app = new Hono();
 
 app.onError((err, c) => {
   console.error(`[Unhandled Error]: ${err.stack || err}`);
