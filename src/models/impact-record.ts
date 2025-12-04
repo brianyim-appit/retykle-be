@@ -1,7 +1,36 @@
 import db from "@/db/sequelize.js";
-import { DataTypes, Model } from "sequelize";
+import type { UUID } from "node:crypto";
+import {
+  DataTypes,
+  Model,
+  type CreationOptional,
+  type Optional,
+} from "sequelize";
+import * as z from "zod";
 
-class ImpactRecord extends Model {}
+export const ImpactRecordSchema = z.object({
+  orderId: z.number(),
+  itemSku: z.string(),
+  co2SavedKg: z.float64().positive(),
+  waterSavedLiters: z.float64().positive(),
+  calculatedAt: z.iso.datetime(),
+});
+
+export type TImpactRecord = z.infer<typeof ImpactRecordSchema> & {
+  id?: CreationOptional<UUID>;
+};
+
+class ImpactRecord extends Model<TImpactRecord> {
+  public id!: CreationOptional<UUID>;
+  public orderId!: number;
+  public itemSku!: string;
+  public co2SavedKg!: number;
+  public waterSavedLiters!: number;
+  public calculatedAt!: Date;
+
+  public readonly createdAt!: Date;
+  public readonly updatedAt!: Date;
+}
 
 ImpactRecord.init(
   {
@@ -11,7 +40,7 @@ ImpactRecord.init(
       primaryKey: true,
     },
     orderId: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.BIGINT,
       allowNull: false,
     },
     itemSku: {
@@ -35,7 +64,7 @@ ImpactRecord.init(
   },
   {
     sequelize: db.sequelize,
-    indexes: [{ unique: true, fields: ["calculatedAt"] }],
+    indexes: [{ fields: ["calculatedAt"] }],
   },
 );
 
